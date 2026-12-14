@@ -1,5 +1,7 @@
 call plug#begin()
 
+" Make sure to run :PlugInstall
+
 " Some colorschemes
 Plug 'sainnhe/everforest' " forest green-blue bg, red and many shades of green
 Plug 'arcticicestudio/nord-vim' " Cobalt blue bg, ice blue, light green
@@ -76,7 +78,5 @@ nnoremap <leader>, :e $MYVIMRC<CR>
 
 " Escape
 inoremap jk <Esc>
-
-call plug#end()
 
 silent! colorscheme onedark 
