@@ -1,6 +1,7 @@
 call plug#begin()
 
 " Make sure to run :PlugInstall
+" Move ~/vimfiles to ~/.vim
 
 " Some colorschemes
 Plug 'sainnhe/everforest' " forest green-blue bg, red and many shades of green
@@ -11,10 +12,18 @@ Plug 'joshdick/onedark.vim' " Gray bg, pink, lightgreen, orange
 Plug 'junegunn/fzf', { 'do': { -> fzf#install()  }  }
 Plug 'junegunn/fzf.vim'
 
+Plug 'christoomey/vim-tmux-navigator'
+
 " Type pairs of things
 Plug 'jiangmiao/auto-pairs'
 
 call plug#end()
+
+" Send tmux-256colors to tmux
+if &term =~# '^\%(screen\|tmux\)'
+  let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+  let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+endif
 
 set termguicolors
 set background=dark
@@ -47,16 +56,39 @@ set linebreak
 set clipboard=unnamedplus
 set pastetoggle=<F2>
 set undofile
-set undodir=~/vimfiles/undofiles//
+set undodir=~/.vim/undofiles/
 
 " ---- Style ----
 syntax on
 filetype plugin indent on
 
 " ---- Mapping ----
-let mapleader = " " 
+let mapleader = " "
 
 " ---- Normal Mode ----
+
+" Visual block, save and close, reload (discard unsaved edits)
+nnoremap <leader>v <C-v>
+nnoremap <leader>z ZZ
+nnoremap <leader>r <Cmd>edit!<CR>
+
+" Navigate tabs
+nnoremap <A-[> gT
+nnoremap <A-]> gt
+
+" Wrap at the next space after column 71, or add a blank line
+nnoremap <leader>w 070lf<Space>xi<CR><Esc>
+nnoremap <leader>oj o<Esc>
+nnoremap <leader>ok O<Esc>
+
+" Split HTML tags and remove the first or last space
+nnoremap <leader>hs _f>a<CR><Esc>$F<lt>i<CR><Esc>k
+nnoremap <leader>x _f<Space>x
+nnoremap <leader>X $F<Space>x
+
+" Source the current Vim script and toggle the background
+nnoremap <A-s> <Cmd>source %<CR>
+nnoremap <leader>tl <Cmd>let &background = &background ==# 'dark' ? 'light' : 'dark'<CR>
 
 " Navigate buffer
 nnoremap <leader>n :bnext<CR>
@@ -74,9 +106,31 @@ nnoremap <A-i> :terminal<CR>
 " Open vimrc
 nnoremap <leader>, :e $MYVIMRC<CR>
 
+" Seamless navigation between Vim splits and tmux panes
+let g:tmux_navigator_no_mappings = 1
+
+" Terminal Alt keys arrive as Escape followed by the letter.
+if !has('gui_running') && !has('nvim')
+    set ttimeout ttimeoutlen=50
+    for s:key in ['h', 'j', 'k', 'l']
+        execute "set <A-" . s:key . ">=\e" . s:key
+    endfor
+    unlet s:key
+endif
+
+nnoremap <A-h> <Cmd>TmuxNavigateLeft<CR>
+nnoremap <A-j> <Cmd>TmuxNavigateDown<CR>
+nnoremap <A-k> <Cmd>TmuxNavigateUp<CR>
+nnoremap <A-l> <Cmd>TmuxNavigateRight<CR>
+
 " ---- Insert Mode ----
 
 " Escape
 inoremap jk <Esc>
+
+" ---- Terminal Mode ----
+if has('terminal')
+    tnoremap jk <C-W>N
+endif
 
 silent! colorscheme onedark 
