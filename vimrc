@@ -9,13 +9,17 @@ Plug 'arcticicestudio/nord-vim' " Cobalt blue bg, ice blue, light green
 Plug 'joshdick/onedark.vim' " Gray bg, pink, lightgreen, orange
 
 " Allows fuzzy find files
-Plug 'junegunn/fzf', { 'do': { -> fzf#install()  }  }
+" Plug 'junegunn/fzf', { 'do': { -> fzf#install()  }  }
+Plug '~/.fzf'
 Plug 'junegunn/fzf.vim'
 
 Plug 'christoomey/vim-tmux-navigator'
 
 " Type pairs of things
 Plug 'jiangmiao/auto-pairs'
+
+" Vim-airline (lightweight powerline)
+Plug 'vim-airline/vim-airline'
 
 call plug#end()
 
@@ -24,6 +28,9 @@ if &term =~# '^\%(screen\|tmux\)'
   let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
   let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
 endif
+
+" ---- Statusline ----
+source ~/.vim/airline.vim
 
 set termguicolors
 set background=dark
@@ -45,7 +52,7 @@ set expandtab
 set ignorecase
 set smartcase
 set incsearch
-set hlsearch
+set nohlsearch
 
 " ---- Editing comfort ----
 set backspace=indent,eol,start
@@ -87,7 +94,7 @@ nnoremap <leader>x _f<Space>x
 nnoremap <leader>X $F<Space>x
 
 " Source the current Vim script and toggle the background
-nnoremap <A-s> <Cmd>source %<CR>
+nmap <A-s> <Cmd>source %<CR>
 nnoremap <leader>tl <Cmd>let &background = &background ==# 'dark' ? 'light' : 'dark'<CR>
 
 " Navigate buffer
@@ -123,6 +130,24 @@ nnoremap <A-j> <Cmd>TmuxNavigateDown<CR>
 nnoremap <A-k> <Cmd>TmuxNavigateUp<CR>
 nnoremap <A-l> <Cmd>TmuxNavigateRight<CR>
 
+" Function to toggle netrw in a vertical split
+function! ToggleNetrw()
+  let i = bufnr("$")
+  while i >= 1
+    if getbufvar(i, "&filetype") == "netrw"
+      if bufwinnr(i) != -1
+        execute bufwinnr(i) . "wincmd w"
+        close
+        return
+      endif
+    endif
+    let i -= 1
+  endwhile
+  execute "vs ."
+endfunction
+
+nnoremap <silent> \ :call ToggleNetrw()<CR>
+
 " ---- Insert Mode ----
 
 " Escape
@@ -133,4 +158,4 @@ if has('terminal')
     tnoremap jk <C-W>N
 endif
 
-silent! colorscheme onedark 
+silent! colorscheme everforest
