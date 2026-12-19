@@ -1,7 +1,8 @@
 call plug#begin()
 
 " Make sure to run :PlugInstall
-" Move ~/vimfiles to ~/.vim
+" Linux: Move ~/vimfiles to ~/.vim
+" Windows: Change ~/.vim/ to ~/vimfiles/ in this file 
 
 " Some colorschemes
 Plug 'sainnhe/everforest' " forest green-blue bg, red and many shades of green
@@ -9,8 +10,7 @@ Plug 'arcticicestudio/nord-vim' " Cobalt blue bg, ice blue, light green
 Plug 'joshdick/onedark.vim' " Gray bg, pink, lightgreen, orange
 
 " Allows fuzzy find files
-" Plug 'junegunn/fzf', { 'do': { -> fzf#install()  }  }
-Plug '~/.fzf'
+Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 
 Plug 'christoomey/vim-tmux-navigator'
@@ -29,8 +29,16 @@ if &term =~# '^\%(screen\|tmux\)'
   let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
 endif
 
+" ---- Set Shell for Windows ----
+if has('win32') || has('win64')
+  set shell=cmd.exe
+  set shellcmdflag=/c
+  set shellquote=
+  set shellxquote=\"
+endif
+
 " ---- Statusline ----
-source ~/.vim/airline.vim
+source ~/vimfiles/airline.vim
 
 set termguicolors
 set background=dark
@@ -63,7 +71,7 @@ set linebreak
 set clipboard=unnamedplus
 set pastetoggle=<F2>
 set undofile
-set undodir=~/.vim/undofiles/
+set undodir=~/vimfiles/undofiles/
 
 " ---- Style ----
 syntax on
